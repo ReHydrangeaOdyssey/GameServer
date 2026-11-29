@@ -17,6 +17,9 @@ message CharacterMasterData {
   repeated uint32 skill_ids = 8; // 原本CSVのSkill→UFの非0値を列順に格納する加工済み参照。
   repeated uint32 ability_ids = 9; // 別途確定したCharacterとAbilityの対応・装備情報がある場合のみ設定。Character CSVから推測しない。
   repeated uint32 tactics_ids = 10; // 原本CSVのTactics1→Tactics2の非0値を列順に格納する加工済み参照。
+  optional uint32 skill1_id = 11; // 原本CSVのSkill枠を維持する。未所持=0であっても明示設定する。
+  optional uint32 skill2_id = 12; // 原本CSVのUF枠を維持する。未所持=0であっても明示設定する。
+  // skill_idsは従来通り非0だけの配列。Skill2のみ所持時もSkill1へ繰り上げない。
   // キャラクター名・肩書はClient表示用の別JSONから取得し、数値Masterには含めない。
   // Rarityは原本14列にないため保持・推定しない。Characteristic/KnightSkill/SupportSkillは原本CSVに保持し、初期実装で効果へ変換しない。
 }
@@ -111,9 +114,9 @@ message AbilityMasterData {
   uint32 id = 1; // アビリティID. 論理型AbilityID.
   string name = 2; // アビリティ名. 論理型Name.
   string description = 3; // アビリティ効果説明文. 論理型Description.
-  repeated CharacterAttribute allowed_attributes = 4; // セット可能なキャラクター属性一覧.
-  float activation_rate = 5; // アビリティ発動率. 論理型Rate.
-  uint32 max_activation_count = 6; // 1戦闘中に発動可能な最大回数. 論理型Count.
+  repeated CharacterAttribute allowed_attributes = 4; // Ability CSVのAttribute: 空欄は4属性全件、数字文字列0..3は指定1件。
+  float activation_rate = 5; // 確率判定をするAbilityはEffectLevel×0.125。強度も使用する場合は同Levelから双方独立に算出。無抽選の常時効果/KOイベントに抽選追加しない。
+  uint32 max_activation_count = 6; // 1戦闘中の累計上限. HP1耐久Ability=1, その他=u32::MAX(無制限)。同一ターン同一AbilityIDは別途1回に制限。
   AbilityActivationConditionData activation_condition = 7; // 発動条件と, 必要な場合の具体値.
   AbilityEffectID effect_id = 8; // アビリティ効果種別. effect_dataの解釈を決定する.
   AbilityTarget target = 13; // 効果適用対象. 戦闘フロー側で対象を決める効果ではABILITY_TARGET_NONE.
@@ -123,7 +126,7 @@ message AbilityMasterData {
     AbilityStatusAbnormalityData status_abnormality = 10; // 回避または状態異常攻撃で使用する.
     AbilityStatCorrectionData stat_correction = 11; // 攻撃・防御を同時または個別に補正するバフ・デバフで使用する.
     AbilityNoParameterData no_parameter = 12; // 効果固有値を使用しない効果で使用する.
-    AbilityIncapacitatedAllyCountStatCorrectionData incapacitated_ally_count_stat_correction = 14; // 戦闘不能の味方人数ごとの自身の攻撃/防御補正.
+    AbilityIncapacitatedAllyCountStatCorrectionData incapacitated_ally_count_stat_correction = 14 [deprecated = true]; // 旧「現時点のKO人数別テーブル」。新オフラインRuntimeは使用しない。KOイベント累積値はstat_correctionとAbilityBattleState.ally_ko_stack_countを使用。
   }
 }
 

@@ -14,6 +14,16 @@ pub fn character(
     value: wire::CharacterMasterData,
     rarity: &dyn crate::rarity::RaritySource,
 ) -> Result<core::CharacterMasterData, Error> {
+    let skill1 = required(value.skill1_id)?;
+    let skill2 = required(value.skill2_id)?;
+    let expected: Vec<_> = [skill1, skill2].into_iter().filter(|id| *id != 0).collect();
+    if value.skill_ids != expected {
+        return Err(Error::InvalidValue("skill slots/reference mismatch"));
+    }
+    // The executor uses the first entry as the main Skill; never promote a lone UF.
+    if skill1 == 0 && skill2 != 0 {
+        return Err(Error::InvalidValue("standalone UF activation unavailable"));
+    }
     Ok(core::CharacterMasterData {
         id: value.id,
         title: String::new(),
@@ -129,6 +139,7 @@ fn component(
         random_hit_range: range,
     })
 }
+#[allow(deprecated)] // The wire variant remains decodable solely to reject the obsolete table.
 pub fn ability(value: wire::AbilityMasterData) -> Result<core::AbilityMasterData, Error> {
     use core::AbilityMasterDataEffectData as C;
     use wire::ability_master_data::EffectData as W;
@@ -146,19 +157,9 @@ pub fn ability(value: wire::AbilityMasterData) -> Result<core::AbilityMasterData
             attack: v.attack,
             defense: v.defense,
         }),
-        W::IncapacitatedAllyCountStatCorrection(v) => C::IncapacitatedAllyCountStatCorrection(
-            core::AbilityIncapacitatedAllyCountStatCorrectionData {
-                entries: v
-                    .entries
-                    .into_iter()
-                    .map(|v| core::AbilityIncapacitatedAllyCountStatCorrectionEntry {
-                        incapacitated_ally_count: v.incapacitated_ally_count,
-                        attack: v.attack,
-                        defense: v.defense,
-                    })
-                    .collect(),
-            },
-        ),
+        W::IncapacitatedAllyCountStatCorrection(_) => {
+            return Err(Error::InvalidValue("obsolete ally KO count table"));
+        }
     };
     Ok(core::AbilityMasterData {
         id: value.id,
