@@ -155,7 +155,7 @@ message TacticsEffectData {
 }
 
 message TacticsMasterData {
-  uint32 id = 1; // タクティクスID. 論理型TacticsID.
+  uint32 id = 1; // タクティクスID. 論理型TacticsID. 有効値1..65535.
   string name = 2; // タクティクス名. 論理型Name.
   string description = 3; // タクティクス効果説明文. 論理型Description.
   TacticsCategory category = 4; // タクティクス分類. Client側のアイコン分類にも使用する.
@@ -165,6 +165,6 @@ message TacticsMasterData {
   uint32 duration_seconds = 8; // end_typeがDURATIONの場合の効果時間. 論理型DurationSeconds.
   uint32 effect_count = 9; // end_typeがCOUNTの場合の効果回数. 論理型Count.
   TacticsCountConsumeTrigger count_consume_trigger = 10; // end_typeがCOUNTの場合に残り回数を消費するイベント.
-  repeated TacticsEffectData effects = 11; // タクティクスが持つ基本効果一覧.
+  repeated TacticsEffectData effects = 11; // 最大256件. 同一VersionでClient/ServerのIndex順を一致させる基本効果一覧.
   TacticsUseCondition use_condition = 12; // 使用要求時に満たす必要がある追加条件.
 }
