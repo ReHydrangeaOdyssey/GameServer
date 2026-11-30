@@ -13,6 +13,15 @@ pub async fn boundary(request: axum::extract::Request, next: axum::middleware::N
     if request.version() != axum::http::Version::HTTP_2 {
         return Failure::BAD_REQUEST.into_response();
     }
+    if request.uri().path().ends_with("/GuildBattleSortie")
+        && request
+            .headers()
+            .get_all(header::CONTENT_ENCODING)
+            .iter()
+            .any(|value| value.as_bytes() != b"identity")
+    {
+        return Failure(StatusCode::UNSUPPORTED_MEDIA_TYPE, 0).into_response();
+    }
     normalize_response(next.run(request).await)
 }
 
