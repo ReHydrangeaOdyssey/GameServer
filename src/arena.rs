@@ -38,6 +38,7 @@ impl Arena {
                 || !positions.insert(entry.position)
                 || entry.follower_character_id.len() != 2
                 || entry.ability_id.len() != 2
+                || entry.ability_id.contains(&0)
             {
                 return Err(Failure::BAD_REQUEST);
             }

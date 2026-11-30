@@ -15,7 +15,7 @@ message CharacterMasterData {
   SpeedRank speed = 6; // 原本CSVのSpeedを同値Enum化。
   uint32 bp = 7; // 原本CSVのBP。
   repeated uint32 skill_ids = 8; // 原本CSVのSkill→UFの非0値を列順に格納する加工済み参照。
-  repeated uint32 ability_ids = 9; // 別途確定したCharacterとAbilityの対応・装備情報がある場合のみ設定。Character CSVから推測しない。
+  repeated uint32 ability_ids = 9; // Quest装備情報はここから取得しない。Questは端末のQuestPartyDataを正とする。Character CSVから推測しない。
   repeated uint32 tactics_ids = 10; // 原本CSVのTactics1→Tactics2の非0値を列順に格納する加工済み参照。
   optional uint32 skill1_id = 11; // 原本CSVのSkill枠を維持する。未所持=0であっても明示設定する。
   optional uint32 skill2_id = 12; // 原本CSVのUF枠を維持する。未所持=0であっても明示設定する。
@@ -111,7 +111,7 @@ message AbilityIncapacitatedAllyCountStatCorrectionData {
 }
 
 message AbilityMasterData {
-  uint32 id = 1; // アビリティID. 論理型AbilityID.
+  uint32 id = 1; // アビリティID. 論理型AbilityID。0とu32::MAXは予約値で有効なMaster IDに使用しない。
   string name = 2; // アビリティ名. 論理型Name.
   string description = 3; // アビリティ効果説明文. 論理型Description.
   repeated CharacterAttribute allowed_attributes = 4; // Ability CSVのAttribute: 空欄は4属性全件、数字文字列0..3は指定1件。
