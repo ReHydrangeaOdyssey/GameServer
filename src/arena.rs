@@ -85,7 +85,6 @@ impl Arena {
             own.into_iter().chain(enemy).collect(),
             seed,
             Vec::new(),
-            0,
         )
         .map_err(|_| Failure::BAD_REQUEST)?;
         while battle.turn_count() < TURN_LIMIT {
