@@ -13,6 +13,8 @@ ReHydrangeaOdysseyのゲーム再現プロジェクトを構成するサーバ�
 
 騎士団戦のPreloadから開戦・戦闘・DB永続化までの接続は未完了です。Preloadは503を返し、受入可能状態にはしません。WALのDB／Replay File照合と復旧完了後の削除も未接続です。
 
+仕様38a085dのDamage乱数写像・毒の実データ・数値Skillコード対応が未確定のため、これらが必要なArena計算はGameLogicのエラーを503として返します。旧ダメージ式による成功結果は返しません。
+
 ## 開発
 
 GameLogicを[git submodule](.gitmodules)として参照します。ビルドにはgitlinkが指すcommitの取得が必要です。
