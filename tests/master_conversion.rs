@@ -22,7 +22,9 @@ fn processed_skill_rejects_missing_or_zero_required_levels() {
         assert!(master_conversion::skill(skill(level)).is_err());
     }
     for level in [1, 7] {
-        assert!(master_conversion::skill(skill(Some(level))).is_ok());
+        let converted = master_conversion::skill(skill(Some(level))).unwrap();
+        assert_eq!(converted.main_effect.level, Some(level));
+        assert_eq!(converted.probability_level, None);
     }
 }
 
@@ -44,11 +46,19 @@ fn uf_only_master_preserves_the_absent_main_slot() {
 
 #[test]
 fn tactics_cost_above_game_limit_is_rejected_before_core_construction() {
-    assert!(
+    let valid = wire::TacticsMasterData {
+        tp_cost: 100,
+        ..Default::default()
+    };
+    assert_eq!(
+        master_conversion::tactics(valid.clone()).unwrap().tp_cost,
+        100
+    );
+    assert_eq!(
         master_conversion::tactics(wire::TacticsMasterData {
             tp_cost: 101,
-            ..Default::default()
-        })
-        .is_err()
+            ..valid
+        }),
+        Err(game_logic::Error::InvalidValue("Tactics TP cost"))
     );
 }
