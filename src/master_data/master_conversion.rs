@@ -23,10 +23,6 @@ pub fn character(
     if value.skill_ids != expected {
         return Err(Error::InvalidValue("skill slots/reference mismatch"));
     }
-    // The executor uses the first entry as the main Skill; never promote a lone UF.
-    if skill1 == 0 && skill2 != 0 {
-        return Err(Error::InvalidValue("standalone UF activation unavailable"));
-    }
     Ok(core::CharacterMasterData {
         id: value.id,
         title: String::new(),
@@ -39,6 +35,8 @@ pub fn character(
         speed: enumeration(value.speed)?,
         bp: u16::try_from(value.bp).map_err(|_| Error::InvalidValue("BP"))?,
         skill_ids: value.skill_ids,
+        skill1_id: skill1,
+        skill2_id: skill2,
         ability_ids: value.ability_ids,
         tactics_ids: value.tactics_ids,
     })

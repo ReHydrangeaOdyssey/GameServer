@@ -3,6 +3,9 @@ use crate::protocol::game::model as wire;
 use game_logic::{Error, model as core};
 
 pub fn tactics(value: wire::TacticsMasterData) -> Result<core::TacticsMasterData, Error> {
+    if value.tp_cost > 100 {
+        return Err(Error::InvalidValue("Tactics TP cost"));
+    }
     Ok(core::TacticsMasterData {
         id: value.id,
         name: value.name,
