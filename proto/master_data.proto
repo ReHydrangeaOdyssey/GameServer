@@ -159,12 +159,12 @@ message TacticsMasterData {
   string name = 2; // タクティクス名. 論理型Name.
   string description = 3; // タクティクス効果説明文. 論理型Description.
   TacticsCategory category = 4; // タクティクス分類. Client側のアイコン分類にも使用する.
-  uint32 tp_cost = 5; // 使用時に消費するTP.wire上はuint32, 論理型TP.
+  uint32 tp_cost = 5; // 使用時のTactics消費TP. CSV原本・加工済み双方で整数0..100. wire上はuint32, 論理型TP.
   repeated TacticsStageEffectData stage_effects = 6; // 効果ごとの1段階あたり増加値一覧. HP_RECOVERYの割合型ではincrease_valueをrecovery_rateへ加算する.
   TacticsEndType end_type = 7; // 効果終了方式.
   uint32 duration_seconds = 8; // end_typeがDURATIONの場合の効果時間. 論理型DurationSeconds.
-  uint32 effect_count = 9; // end_typeがCOUNTの場合の効果回数. 論理型Count.
-  TacticsCountConsumeTrigger count_consume_trigger = 10; // end_typeがCOUNTの場合に残り回数を消費するイベント.
+  uint32 effect_count = 9; // COUNT用の正整数回数。0は無効。u32::MAXは有限の数値で無制限を意味しない（共通Count型の他用途と区別）。
+  TacticsCountConsumeTrigger count_consume_trigger = 10; // end_typeがCOUNTの場合に残り回数を消費するイベント。TacticsBattleSpecialTriggerとは別。
   repeated TacticsEffectData effects = 11; // 最大256件. 同一VersionでClient/ServerのIndex順を一致させる基本効果一覧.
   TacticsUseCondition use_condition = 12; // 使用要求時に満たす必要がある追加条件.
 }
