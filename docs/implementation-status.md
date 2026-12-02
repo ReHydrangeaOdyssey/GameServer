@@ -6,6 +6,7 @@
 - Arena編成登録、対戦相手選択、GameLogicによる戦闘計算と初期Snapshot返却。
 - Protobuf master読込・型変換、外部レアリティ供給用の仮実装境界。
 - UFのみのCharacterでも元のSkill枠を保持してGameLogicへ渡す。Tactics消費TPの範囲外入力を変換時に拒否する。
+- 加工済みSkillの必須段階が欠落・未指定なら、共有GameLogicの検証で拒否する。Protobuf変換境界のテストで確認する。
 - 騎士団戦の容量管理、専用Worker、Ed25519署名付きWALと容量・件数制限。
 
 ## 未実装・未接続の機能と制限

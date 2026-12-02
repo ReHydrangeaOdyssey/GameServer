@@ -3,6 +3,30 @@ use game_server::{master_conversion, protocol::game::model as wire, rarity::Rari
 use std::collections::BTreeMap;
 
 #[test]
+fn processed_skill_rejects_missing_or_zero_required_levels() {
+    let skill = |level| wire::SkillMasterData {
+        id: 1,
+        max_activation_count: u32::MAX,
+        main_effect: Some(wire::SkillEffectComponentData {
+            code: "ENEMY_ONE_ATTACK".into(),
+            level,
+            effect_id: Some(wire::SkillEffectId::SkillEffectAttack as i32),
+            target_range: Some(wire::SkillTargetRange::Single as i32),
+            target_side: Some(wire::SkillTargetSide::Enemy as i32),
+            correction_value: Some(1.25),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    for level in [None, Some(0), Some(8)] {
+        assert!(master_conversion::skill(skill(level)).is_err());
+    }
+    for level in [1, 7] {
+        assert!(master_conversion::skill(skill(Some(level))).is_ok());
+    }
+}
+
+#[test]
 fn uf_only_master_preserves_the_absent_main_slot() {
     let value = wire::CharacterMasterData {
         id: 1,
