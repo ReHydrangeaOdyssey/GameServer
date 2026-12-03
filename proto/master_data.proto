@@ -36,7 +36,7 @@ message SkillRandomAttackData {
 
 message SkillStatusAbnormalityData {
   StatusAbnormalityID status_abnormality_id = 1; // 付与する状態異常ID.
-  float application_rate = 2; // ENEMY_STATUS_*の付与率。CSV 0..4を0.20/0.40/0.60/0.80/0.99へ変換し、敵1体ごとに独立抽選する。SLEEPはCOMAへ対応。
+  float application_rate = 2; // ENEMY_STATUS_*の付与率。CSV 1..5を0.20/0.40/0.60/0.80/0.99へ変換し、敵1体ごとに独立抽選する。SLEEPはCOMAへ対応。
 }
 
 message SkillStatCorrectionData {
@@ -50,7 +50,7 @@ message SkillHealData {
 
 message SkillEffectComponentData {
   string code = 1; // CSVのMainEffectまたは+分割済みSubEffectの正式コード.
-  optional uint32 level = 2; // 対応する段階。CSV空欄=未設定、0=有効な最小段階.
+  optional uint32 level = 2; // 対応する段階。CSV空欄=optional不存在、0=未指定、1始まりが有効段階.
   optional SkillEffectID effect_id = 3; // 既存5種の共通効果に変換可能な場合だけ設定。特殊効果はcodeで識別.
   optional float correction_value = 4; // 確定したCSV段階表から換算。一般攻撃/ランダム1HIT/固定ダメージ/バフ・デバフで単位が異なる。空欄と0を区別.
   optional SkillTargetRange target_range = 5; // 対象範囲。0も有効なEnum値.
@@ -72,7 +72,7 @@ message SkillMasterData {
   string description = 3; // CSVのDescription.
   SkillEffectComponentData main_effect = 4; // CSVのMainEffect。必須、最初に実行する.
   repeated SkillEffectComponentData sub_effects = 5; // CSVのSubEffectを+で分割。列の左から順に実行する.
-  optional uint32 probability_level = 6; // CSVのProbabilityLevel。共通0..4=20/40/60/80/99%、DAMAGE_X2は別式(level+1)*0.1。未設定と0を区別.
+  optional uint32 probability_level = 6; // CSVのProbabilityLevel。0は未指定、共通1..5=20/40/60/80/99%、DAMAGE_X2は別式level*0.1。optional不存在と明示0を区別し、どちらも有効確率段階ではない.
   float activation_rate = 7; // 従来の基本Skill発動率0.2への加算値。CSV確率段階とは別.
   uint32 max_activation_count = 8; // 1戦闘中の最大発動回数。u32::MAXは無制限.
 }
