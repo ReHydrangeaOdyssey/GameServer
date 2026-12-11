@@ -31,7 +31,7 @@ message SkillTargetConditionData {
 
 message SkillRandomAttackData {
   uint32 min_hit_count = 1; // RND_NではN, RND_N_MではN. 1以上.
-  uint32 max_hit_count = 2; // RND_NではN, RND_N_MではM. min以上. 範囲内の整数を均等抽選する.
+  uint32 max_hit_count = 2; // Inclusive maximum for center-weighted hit-count selection.
 }
 
 message SkillStatusAbnormalityData {
@@ -64,6 +64,8 @@ message SkillEffectComponentData {
     SkillStatCorrectionData stat_correction = 11; // 能力補正の対象.
     SkillHealData heal = 12; // 回復/蘇生割合とHP0対象区分.
   }
+  optional bool fixed_damage_ability_enabled = 13; // Required only for FIXED main attacks.
+  optional uint32 reaction_rate_permille = 14; // Authored probability for a compatible main reaction.
 }
 
 message SkillMasterData {
@@ -72,7 +74,7 @@ message SkillMasterData {
   string description = 3; // CSVのDescription.
   SkillEffectComponentData main_effect = 4; // CSVのMainEffect。必須、最初に実行する.
   repeated SkillEffectComponentData sub_effects = 5; // CSVのSubEffectを+で分割。列の左から順に実行する.
-  optional uint32 probability_level = 6; // CSVのProbabilityLevel。0は未指定、共通1..5=20/40/60/80/99%、DAMAGE_X2は別式level*0.1。optional不存在と明示0を区別し、どちらも有効確率段階ではない.
+  optional uint32 probability_level = 6; // Explicit 0 means 20% only for ENEMY_RANDOM_STATUS_INFLICT.
   float activation_rate = 7; // 従来の基本Skill発動率0.2への加算値。CSV確率段階とは別.
   uint32 max_activation_count = 8; // 1戦闘中の最大発動回数。u32::MAXは無制限.
 }

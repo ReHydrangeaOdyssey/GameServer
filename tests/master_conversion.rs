@@ -18,10 +18,10 @@ fn processed_skill_rejects_missing_or_zero_required_levels() {
         }),
         ..Default::default()
     };
-    for level in [None, Some(0), Some(8)] {
+    for level in [None, Some(0), Some(9)] {
         assert!(master_conversion::skill(skill(level)).is_err());
     }
-    for level in [1, 7] {
+    for level in [1, 7, 8] {
         let converted = master_conversion::skill(skill(Some(level))).unwrap();
         assert_eq!(converted.main_effect.level, Some(level));
         assert_eq!(converted.probability_level, None);

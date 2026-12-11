@@ -43,8 +43,17 @@ impl MasterFiles {
         let rarity = RarityOverrides(rarity);
         let mut data = core::ProcessedMasterData::default();
         let mut composites = Vec::new();
+        let mut fixed_abilities = Vec::new();
         for path in self.skills {
-            let skill = convert::skill(read::<wire::SkillMasterData>(&path).await?)?;
+            let wire = read::<wire::SkillMasterData>(&path).await?;
+            if let Some(enabled) = wire
+                .main_effect
+                .as_ref()
+                .and_then(|main| main.fixed_damage_ability_enabled)
+            {
+                fixed_abilities.push((wire.id, enabled));
+            }
+            let skill = convert::skill(wire)?;
             data.skills.push(skill.main_effect.effect.clone());
             composites.push(skill);
         }
@@ -61,7 +70,9 @@ impl MasterFiles {
         if data.characters.is_empty() {
             return Err("character master is empty".into());
         }
-        let master = MasterData::new(data)?.with_composite_skills(composites)?;
+        let master = MasterData::new(data)?
+            .with_composite_skills(composites)?
+            .with_fixed_damage_abilities(fixed_abilities)?;
         let mut formations = BTreeMap::new();
         for entry in self.formations {
             let mut effects = Vec::new();
