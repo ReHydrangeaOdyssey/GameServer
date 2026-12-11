@@ -45,6 +45,54 @@ fn uf_only_master_preserves_the_absent_main_slot() {
 }
 
 #[test]
+fn arena_accepts_zero_main_skill_for_a_character_with_no_skill_candidates() {
+    use game_logic::{master_data::MasterData, model::ProcessedMasterData};
+    use game_server::{arena::Arena, protocol::game::publicapi::ArenaPartyCharacter};
+
+    let value = wire::CharacterMasterData {
+        id: 1356,
+        hp: 100,
+        skill1_id: Some(0),
+        skill2_id: Some(0),
+        ..Default::default()
+    };
+    let rarity = RarityOverrides(BTreeMap::from([(1356, Rarity::default())]));
+    assert!(
+        master_conversion::character(
+            wire::CharacterMasterData {
+                skill1_id: None,
+                ..value.clone()
+            },
+            &rarity,
+        )
+        .is_err()
+    );
+    let body = master_conversion::character(value, &rarity).unwrap();
+    let arena = Arena {
+        master: MasterData::new(ProcessedMasterData {
+            characters: vec![body],
+            ..Default::default()
+        })
+        .unwrap(),
+        formations: BTreeMap::from([(1, vec![])]),
+    };
+    let mut entry = ArenaPartyCharacter {
+        character_id: 1356,
+        position: 1,
+        main_skill_id: 0,
+        follower_character_id: vec![u32::MAX; 2],
+        ability_id: vec![u32::MAX; 2],
+    };
+    let party = arena
+        .prepare(1, 1, std::slice::from_ref(&entry), 0)
+        .unwrap();
+    assert_eq!(party[0].character.skill_state.skill_id, 0);
+    assert!(party[0].character.uf_skill_state.is_none());
+    entry.main_skill_id = 99;
+    assert!(arena.prepare(1, 1, &[entry], 0).is_err());
+}
+
+#[test]
 fn tactics_cost_above_game_limit_is_rejected_before_core_construction() {
     let valid = wire::TacticsMasterData {
         tp_cost: 100,
