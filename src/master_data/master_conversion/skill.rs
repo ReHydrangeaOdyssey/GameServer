@@ -53,6 +53,7 @@ fn component(
             | "ENEMY_STATUS_INFLICT"
             | "SELF_DAMAGE"
             | "DAMAGE_X2"
+            | "ENEMY_POISON_DAMAGE"
     );
     let effect_id: core::SkillEffectID = if special {
         if value.effect_id.is_some() {
@@ -65,11 +66,6 @@ fn component(
         enumeration(required(value.effect_id)?)?
     };
     // Special codes must have an explicit executor; never reinterpret one as a basic damage effect.
-    if value.code.contains("_RAMP") || value.code == "ENEMY_POISON_DAMAGE" {
-        return Err(Error::InvalidValue(
-            "blocked_spec: unresolved Skill calculation",
-        ));
-    }
     if value.code.contains("_CHEST_BONUS") {
         return Err(Error::InvalidValue("unsupported skill modifier"));
     }
