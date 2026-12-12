@@ -8,7 +8,28 @@ pub fn skill(value: wire::SkillMasterData) -> Result<CompositeSkill, Error> {
     let main_input = required(value.main_effect)?;
     let fixed = main_input.effect_id == Some(core::SkillEffectID::Attack as i32)
         && main_input.damage_value_type == Some(core::SkillDamageValueType::Fixed as i32);
-    if fixed != main_input.fixed_damage_ability_enabled.is_some()
+    let fixed_ability = fixed.then(|| {
+        main_input.code != "FLAT_ENEMY_ONE_ATTACK"
+            || !value
+                .sub_effects
+                .iter()
+                .any(|sub| sub.code == "SELF_DAMAGE")
+    });
+    let reaction_rate = matches!(
+        main_input.code.as_str(),
+        "SELF_COUNTER" | "SELF_TAUNT" | "FOLLOW_UP_FRIEND_ATTACK"
+    )
+    .then_some(1000);
+    if value.activation_rate != 0.0
+        || main_input.reaction_rate_permille != reaction_rate
+        || value
+            .sub_effects
+            .iter()
+            .any(|sub| sub.reaction_rate_permille.is_some())
+    {
+        return Err(Error::InvalidValue("Skill activation or reaction rate"));
+    }
+    if main_input.fixed_damage_ability_enabled != fixed_ability
         || value
             .sub_effects
             .iter()
@@ -51,6 +72,9 @@ fn component(
             | "IGNORE_ENEMY_DEF"
             | "ENEMY_RANDOM_STATUS_INFLICT"
             | "ENEMY_STATUS_INFLICT"
+            | "SELF_COUNTER"
+            | "SELF_TAUNT"
+            | "FOLLOW_UP_FRIEND_ATTACK"
             | "SELF_DAMAGE"
             | "DAMAGE_X2"
             | "ENEMY_POISON_DAMAGE"

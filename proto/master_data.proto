@@ -36,7 +36,7 @@ message SkillRandomAttackData {
 
 message SkillStatusAbnormalityData {
   StatusAbnormalityID status_abnormality_id = 1; // 付与する状態異常ID.
-  float application_rate = 2; // ENEMY_STATUS_*の付与率。CSV 1..5を0.20/0.40/0.60/0.80/0.99へ変換し、敵1体ごとに独立抽選する。SLEEPはCOMAへ対応。
+  float application_rate = 2; // ENEMY_STATUS_BLIND / ENEMY_STATUS_DISABLE_AOE / ENEMY_STATUS_POISON / ENEMY_STATUS_SILENCE / ENEMY_STATUS_SLEEPの付与率。CSV 1..5を0.20/0.40/0.60/0.80/0.99へ変換し、敵1体ごとに独立抽選する。SLEEPはCOMAへ対応。
 }
 
 message SkillStatCorrectionData {
@@ -64,8 +64,8 @@ message SkillEffectComponentData {
     SkillStatCorrectionData stat_correction = 11; // 能力補正の対象.
     SkillHealData heal = 12; // 回復/蘇生割合とHP0対象区分.
   }
-  optional bool fixed_damage_ability_enabled = 13; // Required only for FIXED main attacks.
-  optional uint32 reaction_rate_permille = 14; // Authored probability for a compatible main reaction.
+  optional bool fixed_damage_ability_enabled = 13; // FIXED主効果に必須。Skill CSV正本のコード組合せから自動派生。falseは固定威力Ability評価なし。
+  optional uint32 reaction_rate_permille = 14; // 付与型COUNTER/DRAW_AGGRO/PURSUIT主効果に必須。1000固定。
 }
 
 message SkillMasterData {
@@ -75,7 +75,7 @@ message SkillMasterData {
   SkillEffectComponentData main_effect = 4; // CSVのMainEffect。必須、最初に実行する.
   repeated SkillEffectComponentData sub_effects = 5; // CSVのSubEffectを+で分割。列の左から順に実行する.
   optional uint32 probability_level = 6; // Explicit 0 means 20% only for ENEMY_RANDOM_STATUS_INFLICT.
-  float activation_rate = 7; // 従来の基本Skill発動率0.2への加算値。CSV確率段階とは別.
+  float activation_rate = 7; // 基本Skill発動率0.2への加算値。現行Versionは全Skillで0.0を明示生成。CSV確率段階とは別。
   uint32 max_activation_count = 8; // 1戦闘中の最大発動回数。u32::MAXは無制限.
 }
 
