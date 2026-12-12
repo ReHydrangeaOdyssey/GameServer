@@ -10,7 +10,7 @@ use game_logic::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 const TURN_LIMIT: u32 = 30;
-const EMPTY_ID: u32 = u32::MAX;
+const EMPTY_ID: u32 = 0;
 pub struct Arena {
     pub master: MasterData,
     pub formations: BTreeMap<u32, Vec<PositionEffect>>,
@@ -34,11 +34,14 @@ impl Arena {
         let mut positions = BTreeSet::new();
         let mut result = Vec::new();
         for entry in party {
-            if !characters.insert(entry.character_id)
+            if matches!(entry.character_id, 0 | u32::MAX)
+                || entry.main_skill_id == u32::MAX
+                || !characters.insert(entry.character_id)
                 || !positions.insert(entry.position)
                 || entry.follower_character_id.len() != 2
                 || entry.ability_id.len() != 2
-                || entry.ability_id.contains(&0)
+                || entry.ability_id.contains(&u32::MAX)
+                || entry.follower_character_id.contains(&u32::MAX)
             {
                 return Err(Failure::BAD_REQUEST);
             }

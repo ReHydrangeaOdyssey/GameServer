@@ -80,8 +80,8 @@ fn arena_accepts_zero_main_skill_for_a_character_with_no_skill_candidates() {
         character_id: 1356,
         position: 1,
         main_skill_id: 0,
-        follower_character_id: vec![u32::MAX; 2],
-        ability_id: vec![u32::MAX; 2],
+        follower_character_id: vec![0; 2],
+        ability_id: vec![0; 2],
     };
     let party = arena
         .prepare(1, 1, std::slice::from_ref(&entry), 0)
