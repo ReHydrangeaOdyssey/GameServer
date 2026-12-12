@@ -3,6 +3,37 @@ use game_server::{master_conversion, protocol::game::model as wire, rarity::Rari
 use std::collections::BTreeMap;
 
 #[test]
+fn processed_status_skill_requires_the_csv_derived_fields() {
+    use game_logic::model::{
+        SkillEffectID, SkillTargetRange, SkillTargetSide, StatusAbnormalityID,
+    };
+    use wire::skill_effect_component_data::EffectData;
+
+    let skill = |target_range, rate| wire::SkillMasterData {
+        id: 1,
+        probability_level: Some(2),
+        max_activation_count: u32::MAX,
+        main_effect: Some(wire::SkillEffectComponentData {
+            code: "ENEMY_STATUS_SLEEP".into(),
+            effect_id: Some(SkillEffectID::StatusAbnormality as i32),
+            target_range: Some(target_range as i32),
+            target_side: Some(SkillTargetSide::Enemy as i32),
+            effect_data: Some(EffectData::StatusAbnormality(
+                wire::SkillStatusAbnormalityData {
+                    status_abnormality_id: StatusAbnormalityID::Coma as i32,
+                    application_rate: rate,
+                },
+            )),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert!(master_conversion::skill(skill(SkillTargetRange::All, 0.40)).is_ok());
+    assert!(master_conversion::skill(skill(SkillTargetRange::Single, 0.40)).is_err());
+    assert!(master_conversion::skill(skill(SkillTargetRange::All, 0.60)).is_err());
+}
+
+#[test]
 fn processed_skill_rejects_missing_or_zero_required_levels() {
     let skill = |level| wire::SkillMasterData {
         id: 1,

@@ -54,8 +54,44 @@ pub fn skill(value: wire::SkillMasterData) -> Result<CompositeSkill, Error> {
         probability_level: value.probability_level,
     };
     skill.validate()?;
+    for component in std::iter::once(&skill.main_effect).chain(&skill.sub_effects) {
+        validate_status_component(component, skill.probability_level)?;
+    }
     Ok(skill)
 }
+
+fn validate_status_component(
+    component: &SkillEffectComponent,
+    level: Option<u32>,
+) -> Result<(), Error> {
+    use core::StatusAbnormalityID as Status;
+    let expected = match component.code.as_str() {
+        "ENEMY_STATUS_BLIND" => Status::Blindness,
+        "ENEMY_STATUS_DISABLE_AOE" => Status::RangeAttackDisabled,
+        "ENEMY_STATUS_POISON" => Status::Poison,
+        "ENEMY_STATUS_SILENCE" => Status::Silence,
+        "ENEMY_STATUS_SLEEP" => Status::Coma,
+        _ => return Ok(()),
+    };
+    const RATES: [f32; 5] = [0.20, 0.40, 0.60, 0.80, 0.99];
+    let rate = level
+        .and_then(|level| level.checked_sub(1))
+        .and_then(|index| RATES.get(index as usize).copied());
+    let effect = &component.effect;
+    if effect.target_side == core::SkillTargetSide::Enemy
+        && effect.target_range == core::SkillTargetRange::All
+        && matches!(&effect.effect_data,
+            Some(core::SkillMasterDataEffectData::StatusAbnormality(data))
+                if data.status_abnormality_id == expected && Some(data.application_rate) == rate)
+    {
+        Ok(())
+    } else {
+        Err(Error::InvalidValue(
+            "Skill status target or derived application rate",
+        ))
+    }
+}
+
 fn component(
     id: u32,
     value: wire::SkillEffectComponentData,
